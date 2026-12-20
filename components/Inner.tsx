@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef }  from 'react';
 import styled from 'styled-components';
-import { inner } from '../data/data.json';
+import Data from '../data/data.json';
+
+const { inner } = Data;
 import * as Tone from 'tone';
 
 
