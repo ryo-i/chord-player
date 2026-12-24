@@ -17,5 +17,5 @@ Tone.jsを使ったコードプレイヤー
 ## ドキュメント
 
 - 進め方とチェックリスト: [docs/plan.md](docs/plan.md)
-- コード進行のアイデア（未着手）: [docs/progressions.md](docs/progressions.md)
+- コード進行（手順3の詳細）: [docs/progressions.md](docs/progressions.md)
 - 目次: [docs/index.md](docs/index.md)
