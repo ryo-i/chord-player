@@ -262,7 +262,55 @@
            {"id": "chord_69", "value": "シックス・ナインス", "cohrdTypeName": "69"},
            {"id": "chord_m69", "value": "マイナー・シックス・ナインス", "cohrdTypeName": "m69"}
         ]
-      }
+      },
+      "progressions": [
+        {"id": "three_chord", "name": "スリーコード", "steps": [
+          {"offset": 0, "chordValue": "メジャー"},
+          {"offset": 5, "chordValue": "メジャー"},
+          {"offset": 7, "chordValue": "メジャー"}
+        ]},
+        {"id": "pops", "name": "ポップス進行", "steps": [
+          {"offset": 0, "chordValue": "メジャー"},
+          {"offset": 7, "chordValue": "メジャー"},
+          {"offset": 9, "chordValue": "マイナー"},
+          {"offset": 5, "chordValue": "メジャー"}
+        ]},
+        {"id": "komuro", "name": "小室進行", "steps": [
+          {"offset": 9, "chordValue": "マイナー"},
+          {"offset": 5, "chordValue": "メジャー"},
+          {"offset": 7, "chordValue": "メジャー"},
+          {"offset": 0, "chordValue": "メジャー"}
+        ]},
+        {"id": "fifties", "name": "50年代進行", "steps": [
+          {"offset": 0, "chordValue": "メジャー"},
+          {"offset": 9, "chordValue": "マイナー"},
+          {"offset": 5, "chordValue": "メジャー"},
+          {"offset": 7, "chordValue": "メジャー"}
+        ]},
+        {"id": "cycle", "name": "循環コード", "steps": [
+          {"offset": 0, "chordValue": "メジャー"},
+          {"offset": 9, "chordValue": "マイナー"},
+          {"offset": 2, "chordValue": "マイナー・セブンス"},
+          {"offset": 7, "chordValue": "セブンス"}
+        ]},
+        {"id": "royal_road", "name": "王道進行", "steps": [
+          {"offset": 5, "chordValue": "メジャー"},
+          {"offset": 7, "chordValue": "メジャー"},
+          {"offset": 4, "chordValue": "マイナー"},
+          {"offset": 9, "chordValue": "マイナー"}
+        ]},
+        {"id": "two_five_one", "name": "ツーファイブワン", "steps": [
+          {"offset": 2, "chordValue": "マイナー・セブンス"},
+          {"offset": 7, "chordValue": "セブンス"},
+          {"offset": 0, "chordValue": "メジャー"}
+        ]},
+        {"id": "short_blues", "name": "短いブルース", "steps": [
+          {"offset": 0, "chordValue": "セブンス"},
+          {"offset": 5, "chordValue": "セブンス"},
+          {"offset": 0, "chordValue": "セブンス"},
+          {"offset": 7, "chordValue": "セブンス"}
+        ]}
+      ]
     },
     "footer": {
         "text": "©️ イイダリョウ"
