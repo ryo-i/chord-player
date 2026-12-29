@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef }  from 'react';
 import styled from 'styled-components';
 import Data from '../data/data.json';
+import cssVariables from '../styles/variables.json';
 
 const { inner } = Data;
 import * as Tone from 'tone';
@@ -9,8 +10,6 @@ import * as Tone from 'tone';
 // CSS in JS
 const keyWidth = '37px'
 const whiteKeyCount = 28
-// scale の先頭に足した C3〜B3 の分
-const lowerOctave = 12
 
 const CoadPlayer = styled.div`
   color: #fff;
@@ -40,7 +39,7 @@ const CoadPlayer = styled.div`
         z-index: 10;
         top: 0;
         margin: 0 -20px;
-        padding: 0;
+        padding: 34px 0 0;
         background: #000;
         border: 1px solid #fff;
         border-top-width: 0;
@@ -53,11 +52,29 @@ const CoadPlayer = styled.div`
       .b_key.exclusion {
         background: #444;
       }
-      .w_key.current {
+      .w_key.current,
+      .w_key.root {
         background: #edced2;
       }
-      .b_key.current {
-        background: #A63744;
+      .b_key.current,
+      .b_key.root {
+        background: ${cssVariables.variable.baseColor};
+      }
+      .root span {
+        display: inline-block;
+        width: 26px;
+        height: 26px;
+        margin: -5px 0;
+        line-height: 26px;
+        border-radius: 50%;
+      }
+      .w_key.root span {
+        background: ${cssVariables.variable.baseColor};
+        color: #fff;
+      }
+      .b_key.root span {
+        background: #edced2;
+        color: #000;
       }
     }
   }
@@ -115,8 +132,7 @@ const CoadPlayer = styled.div`
 function Inner() {
   // Hooks
   const [synth, setSynth] = useState(null);
-  const [chords, setChords] = useState(inner.keys);
-  const [chord, setChord] = useState(['-']);
+  const [rootNote, setRootNote] = useState<string | null>(null);
   const [rootKey, setRootKey] = useState('-');
   const [chordsInterval, setChordInterval] = useState('-');
   const [chordValue, setChordValue] = useState(inner.chordTypes[0].chordValue);
@@ -167,63 +183,50 @@ function Inner() {
   const resetKey = (): void => {
     const keyElements: HTMLCollection = keyElement.current.children;
     for (let i = 0; i < keyElements.length; i++) {
-      if (keyElements[i].classList.contains('current')) {
-        keyElements[i].classList.remove('current');
-      }
+      keyElements[i].classList.remove('current', 'root');
     }
   };
 
 
   // 鍵盤カレント
-  const currentKey = (currentChord): void => {
+  const currentKey = (currentChord: string[], root: string): void => {
     const keyElements: HTMLCollection = keyElement.current.children;
     for (let i = 0; i < keyElements.length; i++) {
       const getKeyElement: HTMLButtonElement = keyElements[i] as HTMLButtonElement;
       const keyText: string = getKeyElement.value;
-      if (currentChord.includes(keyText)) {
+      if (keyText === root) {
+        keyElements[i].classList.add('root');
+      } else if (currentChord.includes(keyText)) {
         keyElements[i].classList.add('current');
       }
     }
   };
 
 
-  // 最新のコード取得
-  const getChord = (key: string, chords: string[][]): string[] => {
-    let getCurrentChord: string[];
-    for (let i = 0 ; i < chords.length; i++) {
-      if (chords[i].indexOf(key) === 0) {
-        getCurrentChord = chords[i];
-      }
-    }
-    return getCurrentChord;
+  // 鍵盤の構成音のテキスト取得
+  const chordKeysText = (chord: string[], root: string): string[] => {
+    return chord.map((note: string) => {
+      const noteName: string = note.slice(0, -1);
+      return note === root ? `[${noteName}]` : noteName;
+    });
   };
 
 
-  // 鍵盤の構成音のテキスト取得
-  const chordKeysText = (chord: string[]): string[] => {
-    let chordKeysText: string[] = [];
-    for (let i = 0; i < chord.length; i++) {
-      const getChortText: string = chord[i].slice(0, -1);
-      chordKeysText.push(getChortText);
-    }
-    return chordKeysText;
+  // コードの色と文字を表示
+  const showChord = (root: string, currentChord: string[]): void => {
+    resetKey();
+    currentKey(currentChord, root);
+    setRootNote(root);
+    setRootKey(root.slice(0, -1));
+    setChordInterval(chordKeysText(currentChord, root).join(', '));
   };
 
 
   // 鍵盤クリックイベント
   const clickKey = (e: React.MouseEvent<HTMLButtonElement>): void => {
-    const eventTarget: HTMLButtonElement = e.target as HTMLButtonElement;
-    const KeyValue: string = eventTarget.value;
-    const getCurrentChord: string[] = getChord(KeyValue, chords);
-    setChord(getCurrentChord);
-    resetKey();
-    currentKey(getCurrentChord);
-
-    const getChordsIntervalsArray: string[] = chordKeysText(getCurrentChord);
-    const getRootkey: string = getChordsIntervalsArray[0];
-    const getChordsIntervals: string = getChordsIntervalsArray.join(', ');
-    setRootKey(getRootkey);
-    setChordInterval(getChordsIntervals);
+    const KeyValue: string = e.currentTarget.value;
+    const getCurrentChord: string[] = getChord(KeyValue, getChordTypes(chordValue));
+    showChord(KeyValue, getCurrentChord);
 
     synth.triggerAttackRelease(getCurrentChord, 0.4);
   };
@@ -241,30 +244,13 @@ function Inner() {
   };
 
 
-  //コード取得
-  const getChords = (chordTypes: chordTypes): string[][] => {
-    let getChords: string[][] = [];
-    for (let i = 0 ; i < inner.keys.length; i++) {
-      getChords.push([]);
-      for (var  j = 0; j < chordTypes['chordKeys'].length; j++){
-        const key: string = inner.scale[i+lowerOctave+chordTypes['chordKeys'][j]];
-        getChords[i].push(key);
-      }
-    }
-    return getChords;
-  };
-
-
-  // コード構成音変更
-  const changeChordInterval = (currentChords: string[][]): void => {
-    const getRoot: string = String(chord[0]);
-    const getCurrentChord: string[] = getChord(getRoot, currentChords);
-    resetKey();
-    currentKey(getCurrentChord);
-
-    const getChordsIntervalsArray: string[] = chordKeysText(getCurrentChord);
-    const getChordsIntervals: string = getChordsIntervalsArray.join(', ');
-    setChordInterval(getChordsIntervals);
+  // ルートの音名からコードを取得（低い順）
+  const getChord = (root: string, chordTypes: chordTypes): string[] => {
+    const rootIndex: number = inner.scale.indexOf(root);
+    return chordTypes.chordKeys
+      .map((chordKey: number) => rootIndex + chordKey - 1)
+      .sort((a: number, b: number) => a - b)
+      .map((index: number) => inner.scale[index]);
   };
 
 
@@ -276,10 +262,8 @@ function Inner() {
     setChordName(getCurrentChordTypes.chordName);
     setChordKeys(getCurrentChordTypes.chordKeys.join(', '));
 
-    const getCurrentChords: string[][] = getChords(getCurrentChordTypes);
-    setChords(getCurrentChords);
-    if (rootKey !== '-') {
-      changeChordInterval(getCurrentChords);
+    if (rootNote) {
+      showChord(rootNote, getChord(rootNote, getCurrentChordTypes));
     }
   }
 
@@ -292,7 +276,7 @@ function Inner() {
           <div className="key_inner" ref={keyElement}>
             {inner.keyButtons.map((val: keyButtons) =>
               <button key={val.value} value={val.value} className={val.className}
-              onClick={val.onClick ? clickKey : null}>{val.keyName}</button>
+              onClick={val.onClick ? clickKey : null}><span>{val.keyName}</span></button>
             )}
           </div>
         </div>
