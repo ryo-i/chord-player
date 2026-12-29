@@ -8,16 +8,19 @@ import * as Tone from 'tone';
 
 // CSS in JS
 const keyWidth = '37px'
+const whiteKeyCount = 28
+// scale の先頭に足した C3〜B3 の分
+const lowerOctave = 12
 
 const CoadPlayer = styled.div`
   color: #fff;
   #key {
-    max-width: calc(${keyWidth} * 21);
+    max-width: calc(${keyWidth} * ${whiteKeyCount});
     margin: 0 auto;
     overflow-x: scroll;
     .key_inner {
       background: #333;
-      width: calc(${keyWidth} * 21);
+      width: calc(${keyWidth} * ${whiteKeyCount});
       display: block;
       padding: 0 0 10px;
       position: relative;
@@ -120,6 +123,7 @@ function Inner() {
   const [chordName, setChordName] = useState(inner.chordTypes[0].chordName);
   const [chordKeys, setChordKeys] = useState(inner.chordTypes[0].chordKeys.join(','));
   const keyElement = useRef<HTMLInputElement>(null);
+  const keyScrollElement = useRef<HTMLDivElement>(null);
 
 
   // オブジェクト設定
@@ -147,6 +151,15 @@ function Inner() {
   // シンセ設定
   useEffect(() => {
     setSynth(new Tone.PolySynth().toDestination());
+  },[]);
+
+
+  // 初期表示で C4 を左端に見せる
+  useEffect(() => {
+    const firstRootKey = keyElement.current.querySelector<HTMLButtonElement>(`button[value="${inner.keys[0][0]}"]`);
+    if (firstRootKey) {
+      keyScrollElement.current.scrollLeft = firstRootKey.offsetLeft;
+    }
   },[]);
 
 
@@ -234,7 +247,7 @@ function Inner() {
     for (let i = 0 ; i < inner.keys.length; i++) {
       getChords.push([]);
       for (var  j = 0; j < chordTypes['chordKeys'].length; j++){
-        const key: string = inner.scale[i+chordTypes['chordKeys'][j]];
+        const key: string = inner.scale[i+lowerOctave+chordTypes['chordKeys'][j]];
         getChords[i].push(key);
       }
     }
@@ -275,7 +288,7 @@ function Inner() {
   return (
     <>
       <CoadPlayer>
-        <div id="key">
+        <div id="key" ref={keyScrollElement}>
           <div className="key_inner" ref={keyElement}>
             {inner.keyButtons.map((val: keyButtons) =>
               <button key={val.value} value={val.value} className={val.className}
