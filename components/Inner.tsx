@@ -620,6 +620,11 @@ function Inner() {
 
   const tensionAvailable: boolean = hasTension(currentChordType.chordKeys);
 
+  // 転回したときのスラッシュコード。例: C/E
+  const slashChord: string = currentChord && appliedInversion > 0
+    ? `${currentChord.root.slice(0, -1)}${currentChordType.chordName === '(M)' ? '' : currentChordType.chordName}/${currentChord.notes[0].slice(0, -1)}`
+    : '';
+
 
 
   // JSX
@@ -639,7 +644,7 @@ function Inner() {
             <h2 id="chord_type">{currentChordType.chordValue}</h2>
             <dl>
               <dt>コード</dt>
-              <dd id="chord_name">{currentChord ? currentChord.root.slice(0, -1) : '-'}{currentChordType.chordName}</dd>
+              <dd id="chord_name">{slashChord || `${currentChord ? currentChord.root.slice(0, -1) : '-'}${currentChordType.chordName}`}</dd>
               <dt>構成音</dt>
               <dd id="chord_keys">{currentChordType.chordKeys.join(', ')}</dd>
               <dt>音名</dt>
