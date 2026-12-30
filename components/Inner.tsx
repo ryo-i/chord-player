@@ -239,6 +239,15 @@ const CoadPlayer = styled.div`
       width: 100%;
     }
     @media (max-width: 640px) {
+      .panel_header {
+        font-size: 0.85em;
+        h3 {
+          font-size: 1.1em;
+        }
+        input {
+          margin: 0 2px 0 0;
+        }
+      }
       dl {
         gap: 2px 6px;
         font-size: 0.85em;
@@ -299,15 +308,6 @@ const CoadPlayer = styled.div`
         vertical-align: middle;
       }
     }
-    .panel_header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-      h3 {
-        margin: 0;
-      }
-    }
   }
 
   .control_panel {
@@ -319,6 +319,25 @@ const CoadPlayer = styled.div`
     h3 {
       margin: 0 0 8px;
       font-size: 1em;
+    }
+    .panel_header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px 8px;
+      margin-bottom: 8px;
+      h3 {
+        margin: 0;
+      }
+      label {
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      label.unavailable {
+        opacity: 0.4;
+        cursor: default;
+      }
     }
     .control_row {
       display: flex;
@@ -392,6 +411,7 @@ function Inner() {
   const [voicing, setVoicing] = useState(0);
   const [recommend, setRecommend] = useState(false);
   const [compactTension, setCompactTension] = useState(false);
+  const [progressionTension, setProgressionTension] = useState(false);
   const keyElement = useRef<HTMLInputElement>(null);
   const keyScrollElement = useRef<HTMLDivElement>(null);
 
@@ -420,6 +440,7 @@ function Inner() {
   interface progressionStep {
     offset: number;
     chordValue: string;
+    tensionChordValue: string;
   };
 
   interface progression {
@@ -491,12 +512,14 @@ function Inner() {
 
   const progression: progression | undefined = inner.progressions.find((p: progression) => p.id === progressionId);
   const currentStep: progressionStep | undefined = progression?.steps[stepIndex];
-  const currentChordType: chordTypes = getChordTypes(currentStep ? currentStep.chordValue : chordValue);
+  const getStepChordType = (step: progressionStep): chordTypes =>
+    getChordTypes(progressionTension ? step.tensionChordValue : step.chordValue);
+  const currentChordType: chordTypes = currentStep ? getStepChordType(currentStep) : getChordTypes(chordValue);
 
   // おすすめは、どのキーでも C3〜B6 に収まる範囲で選ぶ
   const recommended = progression && recommend
     ? recommendVoicings(
-      progression.steps.map((step: progressionStep) => ({ offset: step.offset, chordKeys: getChordTypes(step.chordValue).chordKeys })),
+      progression.steps.map((step: progressionStep) => ({ offset: step.offset, chordKeys: getStepChordType(step).chordKeys })),
       1 - inner.scale.indexOf(inner.keys[0][0]),
       inner.scale.length - 1 - inner.scale.indexOf(inner.keys[inner.keys.length - 1][0]),
     )[stepIndex]
@@ -505,11 +528,20 @@ function Inner() {
   const appliedInversion: number = recommended
     ? recommended.inversion
     : Math.min(voicing, maxInversion(currentChordType.chordKeys));
+  const appliedCompactTension: boolean = recommended ? recommended.compactTension : compactTension;
+
+  // 進行全体でいちばん高い音
+  const progressionTop: number = progression && !recommended
+    ? Math.max(...progression.steps.map((step: progressionStep) =>
+      step.offset + Math.max(...voiceChord(getStepChordType(step).chordKeys, voicing, compactTension))))
+    : 0;
 
   // キーの音名から、いまのコードのルートと構成音を求める
   const buildChord = (key: string): { root: string; notes: string[] } => {
     const keyIndex: number = inner.scale.indexOf(key);
-    const rootOffset: number = recommended ? recommended.root : currentStep ? currentStep.offset : 0;
+    // 鍵盤の上端を超えるときは、進行全体を1オクターブ下げる
+    const shift: number = progression && keyIndex + progressionTop > inner.scale.length - 1 ? -12 : 0;
+    const rootOffset: number = recommended ? recommended.root : currentStep ? currentStep.offset + shift : 0;
     const offsets: number[] = recommended
       ? recommended.notes
       : voiceChord(currentChordType.chordKeys, appliedInversion, compactTension).map((n: number) => n + rootOffset);
@@ -544,7 +576,7 @@ function Inner() {
 
   // 進行のステップのコード名
   const getStepName = (key: string, step: progressionStep): string => {
-    const name: string = getChordTypes(step.chordValue).chordName;
+    const name: string = getStepChordType(step).chordName;
     const root: string = inner.scale[inner.scale.indexOf(key) + step.offset];
     return root.slice(0, -1) + (name === '(M)' ? '' : name);
   };
@@ -564,6 +596,7 @@ function Inner() {
     setKeyNote(keyNote || inner.keys[0][0]);
     if (!id) {
       setRecommend(false);
+      setProgressionTension(false);
     }
   };
 
@@ -577,7 +610,7 @@ function Inner() {
 
   // 選べる転回の上限。進行中は、進行の中でいちばん音数の多いコードに合わせる
   const selectableInversion: number = progression
-    ? Math.max(...progression.steps.map((step: progressionStep) => maxInversion(getChordTypes(step.chordValue).chordKeys)))
+    ? Math.max(...progression.steps.map((step: progressionStep) => maxInversion(getStepChordType(step).chordKeys)))
     : maxInversion(currentChordType.chordKeys);
 
   const tensionAvailable: boolean = hasTension(currentChordType.chordKeys);
@@ -611,13 +644,16 @@ function Inner() {
               {tensionAvailable &&
                 <>
                   <dt>テンション</dt>
-                  <dd id="chord_tension">{compactTension ? '詰める' : '積み上げ'}</dd>
+                  <dd id="chord_tension">{appliedCompactTension ? '詰める' : '積み上げ'}</dd>
                 </>
               }
             </dl>
           </section>
           <section id="progression" className="control_panel">
-            <h3>コード進行</h3>
+            <div className="panel_header">
+              <h3>コード進行</h3>
+              <label id="progression_tension_toggle" className={progression ? '' : 'unavailable'}><input type="checkbox" checked={progressionTension} disabled={!progression} onChange={(e) => setProgressionTension(e.target.checked)} />テンション</label>
+            </div>
             <dl>
               <dt><label htmlFor="progression_select">種類</label></dt>
               <dd>
@@ -677,8 +713,13 @@ function Inner() {
           <dl id="tension_layout" className={tensionAvailable ? '' : 'unavailable'}>
             <dt>テンション</dt>
             <dd>
-              <label><input type="radio" name="tension" checked={!compactTension} disabled={!tensionAvailable} onChange={() => setCompactTension(false)} />積み上げ</label>
-              <label><input type="radio" name="tension" checked={compactTension} disabled={!tensionAvailable} onChange={() => setCompactTension(true)} />詰める</label>
+              {[false, true].map((compact: boolean) => {
+                const selected = compact === appliedCompactTension;
+                const locked = tensionAvailable && recommend;
+                return (
+                  <label key={String(compact)} className={locked ? (selected ? 'active' : 'unavailable') : ''}><input type="radio" name="tension" checked={selected} disabled={!tensionAvailable || recommend} onChange={() => setCompactTension(compact)} />{compact ? '詰める' : '積み上げ'}</label>
+                );
+              })}
             </dd>
           </dl>
         </section>

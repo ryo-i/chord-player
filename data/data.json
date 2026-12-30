@@ -313,50 +313,56 @@
       },
       "progressions": [
         {"id": "three_chord", "name": "スリーコード", "steps": [
-          {"offset": 0, "chordValue": "メジャー"},
-          {"offset": 5, "chordValue": "メジャー"},
-          {"offset": 7, "chordValue": "メジャー"}
+          {"offset": 0, "chordValue": "メジャー", "tensionChordValue": "アド・ナインス"},
+          {"offset": 5, "chordValue": "メジャー", "tensionChordValue": "アド・ナインス"},
+          {"offset": 7, "chordValue": "メジャー", "tensionChordValue": "アド・ナインス"}
         ]},
         {"id": "pops", "name": "ポップス進行", "steps": [
-          {"offset": 0, "chordValue": "メジャー"},
-          {"offset": 7, "chordValue": "メジャー"},
-          {"offset": 9, "chordValue": "マイナー"},
-          {"offset": 5, "chordValue": "メジャー"}
+          {"offset": 0, "chordValue": "メジャー", "tensionChordValue": "メジャー・ナインス"},
+          {"offset": 7, "chordValue": "メジャー", "tensionChordValue": "シックスス"},
+          {"offset": 9, "chordValue": "マイナー", "tensionChordValue": "マイナー・ナインス"},
+          {"offset": 5, "chordValue": "メジャー", "tensionChordValue": "メジャー・ナインス"}
         ]},
         {"id": "komuro", "name": "小室進行", "steps": [
-          {"offset": 9, "chordValue": "マイナー"},
-          {"offset": 5, "chordValue": "メジャー"},
-          {"offset": 7, "chordValue": "メジャー"},
-          {"offset": 0, "chordValue": "メジャー"}
+          {"offset": 9, "chordValue": "マイナー", "tensionChordValue": "マイナー・ナインス"},
+          {"offset": 5, "chordValue": "メジャー", "tensionChordValue": "メジャー・ナインス"},
+          {"offset": 7, "chordValue": "メジャー", "tensionChordValue": "ナインス・サスペンデッド4th"},
+          {"offset": 0, "chordValue": "メジャー", "tensionChordValue": "メジャー・ナインス"}
         ]},
         {"id": "fifties", "name": "50年代進行", "steps": [
-          {"offset": 0, "chordValue": "メジャー"},
-          {"offset": 9, "chordValue": "マイナー"},
-          {"offset": 5, "chordValue": "メジャー"},
-          {"offset": 7, "chordValue": "メジャー"}
+          {"offset": 0, "chordValue": "メジャー", "tensionChordValue": "メジャー・ナインス"},
+          {"offset": 9, "chordValue": "マイナー", "tensionChordValue": "マイナー・ナインス"},
+          {"offset": 5, "chordValue": "メジャー", "tensionChordValue": "メジャー・ナインス"},
+          {"offset": 7, "chordValue": "メジャー", "tensionChordValue": "ナインス"}
         ]},
         {"id": "cycle", "name": "循環コード", "steps": [
-          {"offset": 0, "chordValue": "メジャー"},
-          {"offset": 9, "chordValue": "マイナー"},
-          {"offset": 2, "chordValue": "マイナー・セブンス"},
-          {"offset": 7, "chordValue": "セブンス"}
+          {"offset": 0, "chordValue": "メジャー", "tensionChordValue": "メジャー・ナインス"},
+          {"offset": 9, "chordValue": "マイナー", "tensionChordValue": "マイナー・ナインス"},
+          {"offset": 2, "chordValue": "マイナー・セブンス", "tensionChordValue": "マイナー・ナインス"},
+          {"offset": 7, "chordValue": "セブンス", "tensionChordValue": "セブンス・サーティーンズ"}
         ]},
         {"id": "royal_road", "name": "王道進行", "steps": [
-          {"offset": 5, "chordValue": "メジャー"},
-          {"offset": 7, "chordValue": "メジャー"},
-          {"offset": 4, "chordValue": "マイナー"},
-          {"offset": 9, "chordValue": "マイナー"}
+          {"offset": 5, "chordValue": "メジャー", "tensionChordValue": "メジャー・ナインス"},
+          {"offset": 7, "chordValue": "メジャー", "tensionChordValue": "ナインス・サスペンデッド4th"},
+          {"offset": 4, "chordValue": "マイナー", "tensionChordValue": "マイナー・セブンス・イレブンス"},
+          {"offset": 9, "chordValue": "マイナー", "tensionChordValue": "マイナー・ナインス"}
         ]},
         {"id": "two_five_one", "name": "ツーファイブワン", "steps": [
-          {"offset": 2, "chordValue": "マイナー・セブンス"},
-          {"offset": 7, "chordValue": "セブンス"},
-          {"offset": 0, "chordValue": "メジャー"}
+          {"offset": 2, "chordValue": "マイナー・セブンス", "tensionChordValue": "マイナー・ナインス"},
+          {"offset": 7, "chordValue": "セブンス", "tensionChordValue": "セブンス・サーティーンズ"},
+          {"offset": 0, "chordValue": "メジャー", "tensionChordValue": "メジャー・ナインス"}
         ]},
         {"id": "short_blues", "name": "短いブルース", "steps": [
-          {"offset": 0, "chordValue": "セブンス"},
-          {"offset": 5, "chordValue": "セブンス"},
-          {"offset": 0, "chordValue": "セブンス"},
-          {"offset": 7, "chordValue": "セブンス"}
+          {"offset": 0, "chordValue": "セブンス", "tensionChordValue": "ナインス"},
+          {"offset": 5, "chordValue": "セブンス", "tensionChordValue": "ナインス"},
+          {"offset": 0, "chordValue": "セブンス", "tensionChordValue": "ナインス"},
+          {"offset": 7, "chordValue": "セブンス", "tensionChordValue": "ナインス"}
+        ]},
+        {"id": "marusa", "name": "丸サ進行", "steps": [
+          {"offset": 5, "chordValue": "メジャー・セブンス", "tensionChordValue": "メジャー・ナインス"},
+          {"offset": 4, "chordValue": "セブンス", "tensionChordValue": "セブンス・フラット・ナインス"},
+          {"offset": 9, "chordValue": "マイナー・セブンス", "tensionChordValue": "マイナー・ナインス"},
+          {"offset": 0, "chordValue": "セブンス", "tensionChordValue": "ナインス"}
         ]}
       ]
     },
