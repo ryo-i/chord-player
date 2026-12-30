@@ -18,6 +18,10 @@ const chordTypeGroups = [
   { id: 'seventh', name: '四和音' },
   { id: 'tension', name: '五和音' },
 ]
+const progressionGroups = [
+  { name: 'メジャーキー', minor: false },
+  { name: 'マイナーキー', minor: true },
+]
 
 const CoadPlayer = styled.div`
   color: #fff;
@@ -446,6 +450,7 @@ function Inner() {
   interface progression {
     id: string;
     name: string;
+    minor?: boolean;
     steps: progressionStep[];
   };
 
@@ -659,8 +664,12 @@ function Inner() {
               <dd>
                 <select id="progression_select" value={progressionId} onChange={progressionSelect}>
                   <option value="">なし</option>
-                  {inner.progressions.map((val: progression) =>
-                    <option key={val.id} value={val.id}>{val.name}</option>
+                  {progressionGroups.map((group) =>
+                    <optgroup key={group.name} label={group.name}>
+                      {inner.progressions.filter((val: progression) => !!val.minor === group.minor).map((val: progression) =>
+                        <option key={val.id} value={val.id}>{val.name}</option>
+                      )}
+                    </optgroup>
                   )}
                 </select>
               </dd>
