@@ -103,6 +103,11 @@
             "chordKeys": [1,5,9]
           },
           {
+            "chordValue": "サスペンデッド2nd",
+            "chordName": "sus2",
+            "chordKeys": [1,3,8]
+          },
+          {
             "chordValue": "サスペンデッド4th",
             "chordName": "sus4",
             "chordKeys": [1,6,8]
@@ -168,6 +173,16 @@
             "chordKeys": [1,4,8,10]
           },
           {
+            "chordValue": "アド・ナインス",
+            "chordName": "add9",
+            "chordKeys": [1,5,8,15]
+          },
+          {
+            "chordValue": "マイナー・アド・ナインス",
+            "chordName": "madd9",
+            "chordKeys": [1,4,8,15]
+          },
+          {
             "chordValue": "メジャー・ナインス",
             "chordName": "M9",
             "chordKeys": [1,5,8,12,15]
@@ -176,6 +191,21 @@
             "chordValue": "ナインス",
             "chordName": "9",
             "chordKeys": [1,5,8,11,15]
+          },
+          {
+            "chordValue": "マイナー・メジャー・ナインス",
+            "chordName": "mM9",
+            "chordKeys": [1,4,8,12,15]
+          },
+          {
+            "chordValue": "マイナー・ナインス",
+            "chordName": "m9",
+            "chordKeys": [1,4,8,11,15]
+          },
+          {
+            "chordValue": "ナインス・サスペンデッド4th",
+            "chordName": "9sus4",
+            "chordKeys": [1,6,8,11,15]
           },
           {
             "chordValue": "セブンス・フラット・ナインス",
@@ -193,6 +223,11 @@
             "chordKeys": [1,4,8,11,18]
           },
           {
+            "chordValue": "メジャー・セブンス・シャープ・イレブンス",
+            "chordName": "M7(+11)",
+            "chordKeys": [1,5,8,12,19]
+          },
+          {
             "chordValue": "セブンス・シャープ・イレブンス",
             "chordName": "7(+11)",
             "chordKeys": [1,5,8,11,19]
@@ -206,6 +241,11 @@
             "chordValue": "セブンス・サーティーンズ",
             "chordName": "7(13)",
             "chordKeys": [1,5,8,11,22]
+          },
+          {
+            "chordValue": "マイナー・セブンス・サーティーンズ",
+            "chordName": "m7(13)",
+            "chordKeys": [1,4,8,11,22]
           },
           {
             "chordValue": "セブンス・フラット・サーティーンズ",
@@ -233,6 +273,7 @@
           {"id": "chord_m", "value": "マイナー", "cohrdTypeName": "m"},
           {"id": "chord_dim", "value": "ディミニッシュ", "cohrdTypeName": "dim"},
           {"id": "chord_aug", "value": "オーギュメント", "cohrdTypeName": "aug"},
+          {"id": "chord_sus2", "value": "サスペンデッド2nd", "cohrdTypeName": "sus2"},
           {"id": "chord_sus4", "value": "サスペンデッド4th", "cohrdTypeName": "sus4"}
         ],
         "seventh": [
@@ -247,17 +288,24 @@
            {"id": "chord_M7sus4", "value": "メジャー・セブンス・サスペンデッド4th", "cohrdTypeName": "M7sus4"},
            {"id": "chord_7sus4", "value": "セブンス・サスペンデッド4th", "cohrdTypeName": "7sus4"},
            {"id": "chord_6", "value": "シックスス", "cohrdTypeName": "6"},
-           {"id": "chord_m6", "value": "マイナー・シックスス", "cohrdTypeName": "m6"}
+           {"id": "chord_m6", "value": "マイナー・シックスス", "cohrdTypeName": "m6"},
+           {"id": "chord_add9", "value": "アド・ナインス", "cohrdTypeName": "add9"},
+           {"id": "chord_madd9", "value": "マイナー・アド・ナインス", "cohrdTypeName": "madd9"}
         ],
         "tension": [
            {"id": "chord_M9", "value": "メジャー・ナインス", "cohrdTypeName": "M9"},
            {"id": "chord_9", "value": "ナインス", "cohrdTypeName": "9"},
+           {"id": "chord_mM9", "value": "マイナー・メジャー・ナインス", "cohrdTypeName": "mM9"},
+           {"id": "chord_m9", "value": "マイナー・ナインス", "cohrdTypeName": "m9"},
+           {"id": "chord_9sus4", "value": "ナインス・サスペンデッド4th", "cohrdTypeName": "9sus4"},
            {"id": "chord_7_f9", "value": "セブンス・フラット・ナインス", "cohrdTypeName": "7(-9)"},
            {"id": "chord_7_s9", "value": "セブンス・シャープ・ナインス", "cohrdTypeName": "7(+9)"},
            {"id": "chord_m7_11", "value": "マイナー・セブンス・イレブンス", "cohrdTypeName": "m7(11)"},
+           {"id": "chord_M7_s11", "value": "メジャー・セブンス・シャープ・イレブンス", "cohrdTypeName": "M7(+11)"},
            {"id": "chord_7_s11", "value": "セブンス・シャープ・イレブンス", "cohrdTypeName": "7(+11)"},
            {"id": "chord_M7_13", "value": "メジャー・セブンス・サーティーンズ", "cohrdTypeName": "M7(13)"},
            {"id": "chord_7_13", "value": "セブンス・サーティーンズ", "cohrdTypeName": "7(13)"},
+           {"id": "chord_m7_13", "value": "マイナー・セブンス・サーティーンズ", "cohrdTypeName": "m7(13)"},
            {"id": "chord_M7_f13", "value": "セブンス・フラット・サーティーンズ", "cohrdTypeName": "7(-13)"},
            {"id": "chord_69", "value": "シックス・ナインス", "cohrdTypeName": "69"},
            {"id": "chord_m69", "value": "マイナー・シックス・ナインス", "cohrdTypeName": "m69"}
