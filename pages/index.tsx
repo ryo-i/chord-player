@@ -4,6 +4,7 @@ import Inner from '../components/Inner';
 import Footer from '../components/Footer';
 import Data from '../data/data.json';
 import styled from 'styled-components';
+import cssVariables from '../styles/variables.json';
 
 
 const headerTitle = Data.header.title;
@@ -12,7 +13,7 @@ const pageTitle = Data.main.title;
 const pageText = Data.main.text;
 
 const Main = styled.main`
-  background: #333;
+  background: ${cssVariables.keyboard.bgColor};
   padding-bottom: 50px;
   max-width: 100%;
 `;

@@ -5,6 +5,7 @@ import cssVariables from '../styles/variables.json';
 import { voicingNames, maxInversion, hasTension, voiceChord, recommendVoicings } from '../modules/chord/voicing';
 
 const { inner } = Data;
+const { keyboard } = cssVariables;
 import * as Tone from 'tone';
 
 
@@ -25,7 +26,7 @@ const CoadPlayer = styled.div`
     margin: 0 auto;
     overflow-x: scroll;
     .key_inner {
-      background: #333;
+      background: ${keyboard.bgColor};
       width: calc(${keyWidth} * ${whiteKeyCount});
       display: block;
       padding: 0 0 28px;
@@ -36,9 +37,9 @@ const CoadPlayer = styled.div`
         display: inline-block;
       }
       .w_key {
-        background: #FFF;
-        border: 1px solid #333;
-        color: #000;
+        background: ${keyboard.whiteKey};
+        border: 1px solid ${keyboard.bgColor};
+        color: ${keyboard.whiteKeyText};
         padding:  90px 0 10px;
       }
       .b_key {
@@ -47,21 +48,21 @@ const CoadPlayer = styled.div`
         top: 0;
         margin: 0 -20px;
         padding: 34px 0 0;
-        background: #000;
-        border: 1px solid #fff;
+        background: ${keyboard.blackKey};
+        border: 1px solid ${keyboard.blackKeyText};
         border-top-width: 0;
-        color: #fff;
+        color: ${keyboard.blackKeyText};
         height: 75px;
       }
       .w_key.exclusion {
-        background: #ccc;
+        background: ${keyboard.whiteKeyExclusion};
       }
       .b_key.exclusion {
-        background: #444;
+        background: ${keyboard.blackKeyExclusion};
       }
       .w_key.current,
       .w_key.root {
-        background: #edced2;
+        background: ${keyboard.whiteKeyCurrent};
       }
       .b_key.current,
       .b_key.root {
@@ -77,11 +78,11 @@ const CoadPlayer = styled.div`
       }
       .w_key.root span {
         background: ${cssVariables.variable.baseColor};
-        color: #fff;
+        color: ${keyboard.blackKeyText};
       }
       .b_key.root span {
-        background: #edced2;
-        color: #000;
+        background: ${keyboard.whiteKeyCurrent};
+        color: ${keyboard.whiteKeyText};
       }
       .w_key.key_mark {
         position: relative;
@@ -93,7 +94,7 @@ const CoadPlayer = styled.div`
         right: 0;
         bottom: 0;
         height: 4px;
-        background: #f5a020;
+        background: ${keyboard.keyMark};
       }
       .key_mark::after {
         content: 'キー';
@@ -107,7 +108,7 @@ const CoadPlayer = styled.div`
         line-height: 1;
         font-weight: bold;
         white-space: nowrap;
-        background: #f5a020;
+        background: ${keyboard.keyMark};
         color: #333;
         pointer-events: none;
       }

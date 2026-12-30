@@ -3,7 +3,9 @@ import Head from 'next/head';
 import Header from '../components/Header';
 import Profile from '../components/Profile';
 import Footer from '../components/Footer';
+import ChordFigure from '../components/ChordFigure';
 import Data from '../data/data.json';
+import cssVariables from '../styles/variables.json';
 
 
 const headerTitle = Data.header.title;
@@ -25,11 +27,28 @@ const Main = styled.main`
         padding: 0 0 10px;
         border-bottom: 1px solid #ddd;
     }
-    figure {
-        margin: 0 0 30px;
-        img {
-            width: 100%;
-            box-shadow: 0 0 15px 2px rgb(0 0 0 / 10%);
+    .usage {
+        font-size: 0.9em;
+    }
+    .frequency {
+        display: inline-block;
+        margin: 0 10px 0 0;
+        padding: 0 8px;
+        border-radius: 3px;
+        font-weight: bold;
+        border: 1px solid ${cssVariables.variable.baseColor};
+        &.high {
+            background: ${cssVariables.variable.baseColor};
+            color: ${cssVariables.variable.textColor_w};
+        }
+        &.mid {
+            background: ${cssVariables.keyboard.whiteKeyCurrent};
+            border-color: ${cssVariables.keyboard.whiteKeyCurrent};
+        }
+        &.low {
+            background: ${cssVariables.variable.bgColor_g};
+            border-color: ${cssVariables.variable.bgColor_g};
+            color: #777;
         }
     }
 `;
@@ -59,6 +78,8 @@ function About() {
                     <li><a href="#seventh">四和音（セブンスコード）</a></li>
                     <li><a href="#tension">五和音（テンションコード）</a></li>
                 </ul>
+                <p>各コードには、使用頻度とよく使われるジャンルを添えています。使用頻度はポップスやロックを中心にした目安で、ジャンルによって変わります。</p>
+                <p className="usage"><span className="frequency high">よく使う</span><span className="frequency mid">ときどき使う</span><span className="frequency low">あまり使わない</span></p>
             </section>
             <section id="root">
                 <h2>根音（ルート）</h2>
@@ -66,16 +87,13 @@ function About() {
                 <section>
                     <h3>根音（ルート）：(R)</h3>
                     <p>単音は和音（コード）ではないが、この単音を根音（ルート）としてその上に構成音を重ねていくと和音になる。このルートを鍵盤の１番目で構成音の1とする。単音なので記号はないが他と区別するためにルートの頭文字(R)とした。</p>
-                    <figure>
-                        <img src="img/chord_1_01.jpg" alt="(R)" />
-                    </figure>
+                    <ChordFigure chordName="(R)" />
                 </section>
                 <section>
                     <h3>パワーコード：5</h3>
                     <p>三和音（トライアド）に完全五度（フィフス）を加えた二和音。構成音は1,8。完全五度はルートともっとも調和し単音より力強い響きになる。メジャー、マイナーの性格は持たない。記号はルートに五度だけを足すので「5」がつく。</p>
-                    <figure>
-                        <img src="img/chord_1_02.jpg" alt="5" />
-                    </figure>
+                    <p className="usage"><span className="frequency high">よく使う</span>ジャンル: ロック、メタル、パンク</p>
+                    <ChordFigure chordName="5" />
                 </section>
             </section>
             <section id="triad">
@@ -84,41 +102,38 @@ function About() {
                 <section>
                     <h3>メジャー：(M)</h3>
                     <p>パワーコードに長三度の音を足す。構成音は1,5,8。明るい響き。記号は大文字のMだが略されることが多いため(M)とした。</p>
-                    <figure>
-                        <img src="img/chord_3_01.jpg" alt="(M)" />
-                    </figure>
+                    <p className="usage"><span className="frequency high">よく使う</span>ジャンル: ほぼすべてのジャンル</p>
+                    <ChordFigure chordName="(M)" />
                 </section>
                 <section>
                     <h3>マイナー：m</h3>
                     <p>メジャーコードの長三度を半音下げる（短三度）。構成音は1,4,8。悲しい響き。記号は小文字のm。</p>
-                    <figure>
-                        <img src="img/chord_3_02.jpg" alt="m" />
-                    </figure>
+                    <p className="usage"><span className="frequency high">よく使う</span>ジャンル: ほぼすべてのジャンル</p>
+                    <ChordFigure chordName="m" />
                 </section>
                 <section>
                     <h3>ディミニッシュ：dim</h3>
                     <p>マイナーコードから完全五度を半音下げる（減五度）。構成音は1, 4, 7。ちょっと不穏な響き。記号はdim。</p>
-                    <figure>
-                        <img src="img/chord_3_03.jpg" alt="dim" />
-                    </figure>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: クラシック、ジャズ、ポップス</p>
+                    <ChordFigure chordName="dim" />
                 </section>
                 <section>
                     <h3>オーギュメント：aug</h3>
                     <p>メジャーコードから完全五度を半音上げる（増五度）。構成音は1, 5, 9。マイナーほど暗くないがちょっと不思議な響き。記号はaug。</p>
-                    <figure>
-                        <img src="img/chord_3_04.jpg" alt="aug" />
-                    </figure>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ポップス、ジャズ、映画音楽</p>
+                    <ChordFigure chordName="aug" />
                 </section>
                 <section>
                     <h3>サスペンデッド2nd：sus2</h3>
                     <p>メジャーコードから長三度を長二度に下げる。構成音は1, 3, 8。明るく開放的な響き。記号はsus2。</p>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ポップス、ロック、アコースティック</p>
+                    <ChordFigure chordName="sus2" />
                 </section>
                 <section>
                     <h3>サスペンデッド4th：sus4</h3>
                     <p>メジャーコードから長三度を完全四度（フォース）に上げる。構成音は1, 6, 8。まだ続きがありそう（未解決的）な響き。記号はsus4。</p>
-                    <figure>
-                        <img src="img/chord_3_05.jpg" alt="sus4" />
-                    </figure>
+                    <p className="usage"><span className="frequency high">よく使う</span>ジャンル: ポップス、ロック、ゴスペル</p>
+                    <ChordFigure chordName="sus4" />
                 </section>
             </section>
             <section id="seventh">
@@ -127,95 +142,87 @@ function About() {
                 <section>
                     <h3>メジャー・セブンス：M7</h3>
                     <p>メジャーコードに長七度（メジャーセブンス）を加える。構成音は1, 5, 8, 12。メジャーコードと比べるとより明るく豊かな響き。記号はM7。大文字Mは七度にかかる（三度のメジャーのMは略されている）</p>
-                    <figure>
-                        <img src="img/chord_4_01.jpg" alt="M7" />
-                    </figure>
+                    <p className="usage"><span className="frequency high">よく使う</span>ジャンル: ポップス、ジャズ、シティポップ</p>
+                    <ChordFigure chordName="M7" />
                 </section>
                 <section>
                     <h3>セブンス：7</h3>
                     <p>メジャー・セブンスから長七度を半音下げる（短七度）。構成音は1, 5, 8, 11。メジャーセブンスより少し悲しい響き。七度ではマイナーのmが略されるので記号は数字の7のみ。</p>
-                    <figure>
-                        <img src="img/chord_4_02.jpg" alt="7" />
-                    </figure>
+                    <p className="usage"><span className="frequency high">よく使う</span>ジャンル: ブルース、ロック、ジャズ</p>
+                    <ChordFigure chordName="7" />
                 </section>
                 <section>
                     <h3>マイナー・メジャー・セブンス：mM7</h3>
                     <p>マイナーコードに長七度（メジャーセブンス）を加える。構成音は1, 4, 8, 12。マイナーコードに力強さが加わる響き。記号はmM7。小文字mは三度、大文字Mは七度にかかる。</p>
-                    <figure>
-                        <img src="img/chord_4_03.jpg" alt="mM7" />
-                    </figure>
+                    <p className="usage"><span className="frequency low">あまり使わない</span>ジャンル: ジャズ、映画音楽</p>
+                    <ChordFigure chordName="mM7" />
                 </section>
                 <section>
                     <h3>マイナー・セブンス：m7</h3>
                     <p>マイナー・メジャー・セブンスの長七度を半音下げる（短七度）。構成音は1, 4, 8, 11。マイナー・メジャー・セブンスより寂しげな響き。記号はm7。小文字mは三度にかかる。</p>
-                    <figure>
-                        <img src="img/chord_4_04.jpg" alt="m7" />
-                    </figure>
+                    <p className="usage"><span className="frequency high">よく使う</span>ジャンル: ポップス、ジャズ、R&B</p>
+                    <ChordFigure chordName="m7" />
                 </section>
                 <section>
                     <h3>マイナー・セブンス・フラット・ファイブ：m7(-5)</h3>
                     <p>マイナー・セブンスの完全五度を半音下げる（減五度）。構成音は1, 4, 7, 11。マイナー・セブンスよりさらに寂しげな響き。記号はm7(-5)。-5はカッコでくくる。</p>
-                    <figure>
-                        <img src="img/chord_4_05.jpg" alt="m7(-5)" />
-                    </figure>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ジャズ、ボサノヴァ、ポップス</p>
+                    <ChordFigure chordName="m7(-5)" />
                 </section>
                 <section>
                     <h3>ディミニッシュ・セブンス：dim7</h3>
                     <p>ディミニッシュに短七度をさらに半音下げ（減七度）た音を加える。構成音は1, 4, 7, 10。マイナー・セブンス・フラット・ファイブの短七度をさらに半音下げる（減七度）とも言える。減七度は長六度でもあるが、すべての構成音が+3の位置関係になる特殊なコード。記号はdim7。</p>
-                    <figure>
-                        <img src="img/chord_4_06.jpg" alt="dim7" />
-                    </figure>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: クラシック、ジャズ、ポップス</p>
+                    <ChordFigure chordName="dim7" />
                 </section>
                 <section>
                     <h3>オーギュメント・メジャー・セブンス：augM7</h3>
                     <p>オーギュメントに長七度（メジャーセブンス）を加える。構成音は1, 5, 9, 12。オーギュメントの響きに力強さが加わる。記号はaugM7。大文字Mは七度にかかる。</p>
-                    <figure>
-                        <img src="img/chord_4_07.jpg" alt="augM7" />
-                    </figure>
+                    <p className="usage"><span className="frequency low">あまり使わない</span>ジャンル: ジャズ、映画音楽</p>
+                    <ChordFigure chordName="augM7" />
                 </section>
                 <section>
                     <h3>オーギュメント・セブンス：aug7</h3>
                     <p>オーギュメント・メジャー・セブンスの長七度を半音下げる（短七度）。構成音は1, 5, 9, 11。オーギュメント・メジャー・セブンスより寂しげな響き。記号はaug7。七度のmは略される。</p>
-                    <figure>
-                        <img src="img/chord_4_08.jpg" alt="aug7" />
-                    </figure>
+                    <p className="usage"><span className="frequency low">あまり使わない</span>ジャンル: ジャズ、ブルース</p>
+                    <ChordFigure chordName="aug7" />
                 </section>
                 <section>
                     <h3>メジャー・セブンス・サスペンデッド4th：M7sus4</h3>
                     <p>メジャーセブンスの長三度を完全四度（フォース）に上げる。構成音は1, 6, 8, 12。サスフォーに長七度を加えるとも言える。メジャーセブンスよりも続きがありそう（未解決的）な響き。記号はM7sus4。</p>
-                    <figure>
-                        <img src="img/chord_4_09.jpg" alt="M7sus4" />
-                    </figure>
+                    <p className="usage"><span className="frequency low">あまり使わない</span>ジャンル: ジャズ、アンビエント</p>
+                    <ChordFigure chordName="M7sus4" />
                 </section>
                 <section>
                     <h3>セブンス・サスペンデッド4th：7sus4</h3>
                     <p>セブンスの長三度を完全四度（フォース）に上げる。構成音は1, 6, 8, 11。サスフォーに短七度を加えるともいえる。セブンスよりもよりも続きがありそう（未解決的）な響き。記号は7sus4。</p>
-                    <figure>
-                        <img src="img/chord_4_10.jpg" alt="7sus4" />
-                    </figure>
+                    <p className="usage"><span className="frequency high">よく使う</span>ジャンル: ポップス、R&B、ゴスペル</p>
+                    <ChordFigure chordName="7sus4" />
                 </section>
                 <section>
                     <h3>シックスス：6</h3>
                     <p>メジャーコードに長六度を加える。構成音は1, 5, 8, 10。セブンスの短七度をさらに半音下げる（長六度）とも言える。また、六度は五和音（テンション）の十三度と同じ高さ。記号は6のみ。
                     </p>
-                    <figure>
-                        <img src="img/chord_4_11.jpg" alt="6" />
-                    </figure>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ジャズ、ポップス、カントリー</p>
+                    <ChordFigure chordName="6" />
                 </section>
                 <section>
                     <h3>マイナー・シックスス：m6</h3>
                     <p>マイナーコードに長六度を加える。構成音は1, 4, 8, 10。こちらも長十三度を1オクターブ下げて七度を省略した和音。シックススより悲しい響き。記号はm6で小文字mは三度にかかる。</p>
-                    <figure>
-                        <img src="img/chord_4_12.jpg" alt="m6" />
-                    </figure>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ジャズ、ボサノヴァ、映画音楽</p>
+                    <ChordFigure chordName="m6" />
                 </section>
                 <section>
                     <h3>アド・ナインス：add9</h3>
                     <p>メジャーコードに長九度を加える。構成音は1, 5, 8, 15。七度を含まないので、ナインスよりすっきりした明るい響き。記号はadd9。</p>
+                    <p className="usage"><span className="frequency high">よく使う</span>ジャンル: ポップス、ロック、アコースティック</p>
+                    <ChordFigure chordName="add9" />
                 </section>
                 <section>
                     <h3>マイナー・アド・ナインス：madd9</h3>
                     <p>マイナーコードに長九度を加える。構成音は1, 4, 8, 15。マイナーコードより少し切なく豊かな響き。記号はmadd9で小文字mは三度にかかる。</p>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ポップス、ロック、映画音楽</p>
+                    <ChordFigure chordName="madd9" />
                 </section>
             </section>
             <section id="tension">
@@ -224,99 +231,98 @@ function About() {
                 <section>
                     <h3>メジャー・ナインス：M9</h3>
                     <p>メジャー・セブンスに長九度を加える。構成音は1, 5, 8, 12, 15。メジャーセブンスよりさらに豊かな響きになる。記号はM9で大文字Mは七度にかかる。</p>
-                    <figure>
-                        <img src="img/chord_5_01.jpg" alt="M9" />
-                    </figure>
+                    <p className="usage"><span className="frequency high">よく使う</span>ジャンル: ジャズ、R&B、シティポップ</p>
+                    <ChordFigure chordName="M9" />
                 </section>
                 <section>
                     <h3>ナインス：9</h3>
                     <p>セブンスに長九度を加える。構成音は1, 5, 8, 11, 15。メジャーナインスより寂しいがセブンスより豊かは響き。記号は9のみ（七度のmは省略）。</p>
-                    <figure>
-                        <img src="img/chord_5_02.jpg" alt="9" />
-                    </figure>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ファンク、ブルース、ジャズ</p>
+                    <ChordFigure chordName="9" />
                 </section>
                 <section>
                     <h3>マイナー・メジャー・ナインス：mM9</h3>
                     <p>マイナー・メジャー・セブンスに長九度を加える。構成音は1, 4, 8, 12, 15。緊張感のある不思議な響き。記号はmM9で小文字mは三度、大文字Mは七度にかかる。</p>
+                    <p className="usage"><span className="frequency low">あまり使わない</span>ジャンル: ジャズ、映画音楽</p>
+                    <ChordFigure chordName="mM9" />
                 </section>
                 <section>
                     <h3>マイナー・ナインス：m9</h3>
                     <p>マイナー・セブンスに長九度を加える。構成音は1, 4, 8, 11, 15。マイナー・セブンスより柔らかく豊かな響き。記号はm9で小文字mは三度にかかる。</p>
+                    <p className="usage"><span className="frequency high">よく使う</span>ジャンル: ジャズ、R&B、ネオソウル</p>
+                    <ChordFigure chordName="m9" />
                 </section>
                 <section>
                     <h3>ナインス・サスペンデッド4th：9sus4</h3>
                     <p>ナインスの長三度を完全四度（フォース）に上げる。構成音は1, 6, 8, 11, 15。セブンス・サスペンデッド4thに長九度を加えるとも言える。柔らかく浮遊感のある響き。記号は9sus4。7sus4(9)とも書く。</p>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ポップス、R&B、ゴスペル</p>
+                    <ChordFigure chordName="9sus4" />
                 </section>
                 <section>
                     <h3>セブンス・フラット・ナインス：7(-9)</h3>
                     <p>ナインスの長九度を半音下げる（短九度）。構成音は1, 5, 8, 11, 14。ナインスよりさらに寂しい響き。記号は7(-9)でセブンスに-9（短九度）を加える、という書き方。</p>
-                    <figure>
-                        <img src="img/chord_5_03.jpg" alt="7(-9)" />
-                    </figure>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ジャズ、ボサノヴァ</p>
+                    <ChordFigure chordName="7(-9)" />
                 </section>
                 <section>
                     <h3>セブンス・シャープ・ナインス：7(+9)</h3>
                     <p>ナインスの長九度を半音上げる（増九度）。構成音は1, 5, 8, 11, 16。ナインスより広がりのある響き。記号は7(+9)でセブンスに+9（増九度）を加える、という書き方。</p>
-                    <figure>
-                        <img src="img/chord_5_04.jpg" alt="7(+9)" />
-                    </figure>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ファンク、ロック、ジャズ</p>
+                    <ChordFigure chordName="7(+9)" />
                 </section>
                 <section>
                     <h3>マイナー・セブンス・イレブンス：m7(11)</h3>
                     <p>マイナー・セブンスに完全十一度を加える。構成音は1, 4, 8, 11, 18。マイナー・セブンスより明るい響き。記号はm7(11)で小文字mは三度にかかる。11をカッコに入れることで九度の省略の意味になる。</p>
-                    <figure>
-                        <img src="img/chord_5_05.jpg" alt="m7(11)" />
-                    </figure>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ジャズ、R&B、ネオソウル</p>
+                    <ChordFigure chordName="m7(11)" />
                 </section>
                 <section>
                     <h3>メジャー・セブンス・シャープ・イレブンス：M7(+11)</h3>
                     <p>メジャー・セブンスに増十一度を加える。構成音は1, 5, 8, 12, 19。明るく浮遊感のある響き。記号はM7(+11)で大文字Mは七度にかかる。</p>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ジャズ、シティポップ、映画音楽</p>
+                    <ChordFigure chordName="M7(+11)" />
                 </section>
                 <section>
                     <h3>セブンス・シャープ・イレブンス：7(+11)</h3>
                     <p>セブンスに完全十一度をさらに半音上げ（増十一度）た音を加える。構成音は1, 5, 8, 11, 19。セブンスよりさらに不穏な響き。記号は7(+11)。</p>
-                    <figure>
-                        <img src="img/chord_5_06.jpg" alt="7(+11)" />
-                    </figure>
+                    <p className="usage"><span className="frequency low">あまり使わない</span>ジャンル: ジャズ、フュージョン</p>
+                    <ChordFigure chordName="7(+11)" />
                 </section>
                 <section>
                     <h3>メジャー・セブンス・サーティーンズ：M7(13)</h3>
                     <p>メジャー・セブンスに長十三度を加える。構成音は1, 5, 8, 12, 22。メジャー・セブンスよりさらに豊かな響き。記号はM7(13)で大文字Mは七度にかかる。13をカッコに入れることで九度、十一度の省略の意味になる。</p>
-                    <figure>
-                        <img src="img/chord_5_07.jpg" alt="M7(13)" />
-                    </figure>
+                    <p className="usage"><span className="frequency low">あまり使わない</span>ジャンル: ジャズ、シティポップ</p>
+                    <ChordFigure chordName="M7(13)" />
                 </section>
                 <section>
                     <h3>セブンス・サーティーンズ：7(13)</h3>
                     <p>セブンスに長十三度を加える。構成音は1, 5, 8, 11, 22。メジャー・セブンス・サーティーンズより少し寂しい響き。記号は7(13)。</p>
-                    <figure>
-                        <img src="img/chord_5_08.jpg" alt="7(13)" />
-                    </figure>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ジャズ、ファンク、ブルース</p>
+                    <ChordFigure chordName="7(13)" />
                 </section>
                 <section>
                     <h3>マイナー・セブンス・サーティーンズ：m7(13)</h3>
                     <p>マイナー・セブンスに長十三度を加える。構成音は1, 4, 8, 11, 22。マイナー・セブンスより明るく豊かな響き。記号はm7(13)で小文字mは三度にかかる。13をカッコに入れることで九度、十一度の省略の意味になる。</p>
+                    <p className="usage"><span className="frequency low">あまり使わない</span>ジャンル: ジャズ、フュージョン、ネオソウル</p>
+                    <ChordFigure chordName="m7(13)" />
                 </section>
                 <section>
                     <h3>セブンス・フラット・サーティーンズ：7(-13)</h3>
                     <p>セブンス・サーティーンズの長十三度を半音下げる（減十三度）。構成音は1, 5, 8, 11, 21。セブンス・サーティーンズよりさらに不穏な響き。記号は7(-13)。</p>
-                    <figure>
-                        <img src="img/chord_5_09.jpg" alt="7(-13)" />
-                    </figure>
+                    <p className="usage"><span className="frequency low">あまり使わない</span>ジャンル: ジャズ、ボサノヴァ</p>
+                    <ChordFigure chordName="7(-13)" />
                 </section>
                 <section>
                     <h3>シックス・ナインス：69</h3>
                     <p>シックススに長九度を加える。構成音は1, 5, 8, 10, 15。ナインスの短七度を半音下げる（長六度）とも言える。六度は十三度と同じ高さなのでナインスとサーティーンズが合わさるニュアンス。記号は69。</p>
-                    <figure>
-                        <img src="img/chord_5_10.jpg" alt="69" />
-                    </figure>
+                    <p className="usage"><span className="frequency mid">ときどき使う</span>ジャンル: ジャズ、ボサノヴァ、ポップス</p>
+                    <ChordFigure chordName="69" />
                 </section>
                 <section>
                     <h3>マイナー・シックス・ナインス：m69</h3>
                     <p>シックス・ナインスの長三度を半音下げる（短三度）。構成音は1, 4, 8, 10, 15。シックス・ナインスより悲しい響き。記号はm69で小文字mは三度にかかる。</p>
-                    <figure>
-                        <img src="img/chord_5_11.jpg" alt="m69" />
-                    </figure>
+                    <p className="usage"><span className="frequency low">あまり使わない</span>ジャンル: ジャズ、ボサノヴァ</p>
+                    <ChordFigure chordName="m69" />
                 </section>
             </section>
             <Profile />

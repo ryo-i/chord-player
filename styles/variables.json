@@ -5,5 +5,16 @@
         "textColor_w": "#fff",
         "bgColor_g": "#eee",
         "textSize": "14px"
+    },
+    "keyboard": {
+        "bgColor": "#333",
+        "whiteKey": "#fff",
+        "whiteKeyText": "#000",
+        "blackKey": "#000",
+        "blackKeyText": "#fff",
+        "whiteKeyExclusion": "#ccc",
+        "blackKeyExclusion": "#444",
+        "whiteKeyCurrent": "#edced2",
+        "keyMark": "#f5a020"
     }
 }
