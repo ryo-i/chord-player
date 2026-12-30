@@ -10,7 +10,7 @@ Tone.jsを使ったコードプレイヤーです。鍵盤でコードを鳴ら�
 - 転回と、テンションの積み上げ／詰めるを選べる。進行中は、移動が少ない並べ方をおすすめできる
 - 単音モードで、構成音を1音ずつ鳴らせる
 
-使い方は [About](https://chord-player.vercel.app/about)、コードの種類は [Chord Type](https://chord-player.vercel.app/chord_type) にあります。
+使い方は [About](https://chord-player.vercel.app/about)、コードの種類は [Chord Type](https://chord-player.vercel.app/chord_type)、進行の種類は [Chord Progression](https://chord-player.vercel.app/chord_progression) にあります。
 
 ## 作ったもの
 

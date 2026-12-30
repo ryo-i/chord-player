@@ -10,7 +10,7 @@ import cssVariables from '../styles/variables.json';
 
 const headerTitle = Data.header.title;
 const pageTitle = 'コードタイプ一覧';
-const pageText = '本アプリで用意しているコードの種類を一覧にしています。';
+const pageText = '本アプリで用意しているコードの種類を一覧にしています。扱わないコードも紹介します。';
 const headTitle = pageTitle + ' | ' + headerTitle;
 
 
@@ -77,6 +77,7 @@ function About() {
                     <li><a href="#triad">三和音（トライアド）</a></li>
                     <li><a href="#seventh">四和音（セブンスコード）</a></li>
                     <li><a href="#tension">五和音（テンションコード）</a></li>
+                    <li><a href="#out_of_scope">このアプリで扱わないコード</a></li>
                 </ul>
                 <section id="usage_guide">
                     <h3>使用頻度とジャンル</h3>
@@ -330,6 +331,28 @@ function About() {
                     <p>シックス・ナインスの長三度を半音下げる（短三度）。構成音は1, 4, 8, 10, 15。シックス・ナインスより悲しい響き。記号はm69で小文字mは三度にかかる。</p>
                     <p className="usage"><span className="frequency low">あまり使わない</span><strong>ジャンル:</strong> ジャズ、ボサノヴァ</p>
                     <ChordFigure chordName="m69" />
+                </section>
+            </section>
+            <section id="out_of_scope">
+                <h2>このアプリで扱わないコード</h2>
+                <p>次のコードは紹介にとどめ、Home のコードタイプには入れていません。</p>
+                <section>
+                    <h3>イレブンス、サーティーンズ：m11、11、13</h3>
+                    <p>セブンスに九度と十一度、または十三度まで積んだ六和音です。Cm11 なら構成音は C, E♭, G, B♭, D, F です。片手では押さえにくいので、このアプリでは扱いません。</p>
+                    <p><strong>近いコード:</strong> m11 は m7(11) に九度を足した形、13 は 7(13) に九度を足した形、11 はセブンスに九度と十一度を足した形です。六和音から音を減らすと、m7(11)、7(13)、M7(13) になります。</p>
+                    <p className="usage"><strong>ジャンル:</strong> ジャズ、R&B、ネオソウル、フュージョン</p>
+                </section>
+                <section>
+                    <h3>アド・イレブンス：add11</h3>
+                    <p>メジャーコードに完全十一度を加える。Cadd11 なら構成音は C, E, G, F です。メジャーでは三度と十一度が半音でぶつかるので、このアプリでは扱いません。</p>
+                    <p><strong>近いコード:</strong> add9 と同じく、三和音にテンションを足した形です。三度を十一度に替えると sus4 に近くなります。</p>
+                    <p className="usage"><strong>ジャンル:</strong> ポップス、ロック</p>
+                </section>
+                <section>
+                    <h3>マイナー・セブンス・フラット・ファイブ・イレブンス：m7(-5)(11)</h3>
+                    <p>マイナー・セブンス・フラット・ファイブに完全十一度を加える。Dm7(-5)(11) なら構成音は D, F, A♭, C, G です。名前としてはあまり一般的ではないので、このアプリでは扱いません。</p>
+                    <p><strong>近いコード:</strong> m7(-5) に十一度を足した形です。十一度の足し方は m7(11) と同じです。マイナーのツーファイブワンでは、m7(-5) のままにしています。</p>
+                    <p className="usage"><strong>ジャンル:</strong> ジャズ、ボサノヴァ</p>
                 </section>
             </section>
             <Profile />

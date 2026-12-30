@@ -21,8 +21,14 @@ const HeaderTag = styled.header`
   h1 {
     font-size: 2em;
   }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 0.5em;
+  }
   nav span, nav a {
-    padding-right: 0.5em;
+    white-space: nowrap;
   }
 `;
 
@@ -37,8 +43,9 @@ function Header() {
         <nav>
           <span>MENU:</span>
           <Link href="/">Home</Link>
-          <Link href="/about">About</Link>
           <Link href="/chord_type">Chord Type</Link>
+          <Link href="/chord_progression">Chord Progression</Link>
+          <Link href="/about">About</Link>
         </nav>
       </div>
     </HeaderTag>
