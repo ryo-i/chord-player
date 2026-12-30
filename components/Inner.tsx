@@ -125,7 +125,46 @@ const CoadPlayer = styled.div`
   #chord_text {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    .chord_info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    #play_mode {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      .mode_label {
+        font-weight: bold;
+        white-space: nowrap;
+      }
+      .mode_buttons {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      button {
+        font-size: 1em;
+        padding: 4px 0;
+        border: 1px solid #eee;
+        background: transparent;
+        color: #fff;
+        cursor: pointer;
+        &:first-child {
+          border-radius: 5px 0 0 5px;
+        }
+        &:last-child {
+          border-radius: 0 5px 5px 0;
+          border-left-width: 0;
+        }
+        &[aria-pressed="true"] {
+          background: ${cssVariables.variable.baseColor};
+          font-weight: bold;
+        }
+      }
+    }
     margin: 0;
     padding: 10px;
     border: 1px solid #eee;
@@ -156,6 +195,10 @@ const CoadPlayer = styled.div`
       }
       dl {
         column-gap: 6px;
+        font-size: 0.85em;
+      }
+      #play_mode {
+        gap: 6px;
         font-size: 0.85em;
       }
     }
@@ -416,6 +459,7 @@ function Inner() {
   const [recommend, setRecommend] = useState(false);
   const [compactTension, setCompactTension] = useState(false);
   const [progressionTension, setProgressionTension] = useState(false);
+  const [singleNote, setSingleNote] = useState(false);
   const keyElement = useRef<HTMLInputElement>(null);
   const keyScrollElement = useRef<HTMLDivElement>(null);
 
@@ -574,6 +618,11 @@ function Inner() {
   // 鍵盤クリックイベント
   const clickKey = (e: React.MouseEvent<HTMLButtonElement>): void => {
     const KeyValue: string = e.currentTarget.value;
+    // 単音モードでは、押した鍵の1音だけを鳴らす
+    if (singleNote) {
+      synth.triggerAttackRelease(KeyValue, 0.4);
+      return;
+    }
     setKeyNote(KeyValue);
     synth.triggerAttackRelease(buildChord(KeyValue).notes, 0.4);
   };
@@ -635,29 +684,38 @@ function Inner() {
           <div className="key_inner" ref={keyElement}>
             {inner.keyButtons.map((val: keyButtons) =>
               <button key={val.value} value={val.value} className={val.className}
-              onClick={val.onClick ? clickKey : null}><span>{val.keyName}</span></button>
+              onClick={val.onClick || singleNote ? clickKey : null}><span>{val.keyName}</span></button>
             )}
           </div>
         </div>
         <div id="chord_status">
           <section id="chord_text">
-            <h2 id="chord_type">{currentChordType.chordValue}</h2>
-            <dl>
-              <dt>コード</dt>
-              <dd id="chord_name">{slashChord || `${currentChord ? currentChord.root.slice(0, -1) : '-'}${currentChordType.chordName}`}</dd>
-              <dt>構成音</dt>
-              <dd id="chord_keys">{currentChordType.chordKeys.join(', ')}</dd>
-              <dt>音名</dt>
-              <dd id="chord_notes">{currentChord ? chordKeysText(currentChord.notes, currentChord.root).join(', ') : '-'}</dd>
-              <dt>転回</dt>
-              <dd id="chord_voicing">{voicingNames[appliedInversion]}</dd>
-              {tensionAvailable &&
-                <>
-                  <dt>テンション</dt>
-                  <dd id="chord_tension">{appliedCompactTension ? '詰める' : '積み上げ'}</dd>
-                </>
-              }
-            </dl>
+            <div className="chord_info">
+              <h2 id="chord_type">{currentChordType.chordValue}</h2>
+              <dl>
+                <dt>コード</dt>
+                <dd id="chord_name">{slashChord || `${currentChord ? currentChord.root.slice(0, -1) : '-'}${currentChordType.chordName}`}</dd>
+                <dt>構成音</dt>
+                <dd id="chord_keys">{currentChordType.chordKeys.join(', ')}</dd>
+                <dt>音名</dt>
+                <dd id="chord_notes">{currentChord ? chordKeysText(currentChord.notes, currentChord.root).join(', ') : '-'}</dd>
+                <dt>転回</dt>
+                <dd id="chord_voicing">{voicingNames[appliedInversion]}</dd>
+                {tensionAvailable &&
+                  <>
+                    <dt>テンション</dt>
+                    <dd id="chord_tension">{appliedCompactTension ? '詰める' : '積み上げ'}</dd>
+                  </>
+                }
+              </dl>
+            </div>
+            <div id="play_mode" role="group" aria-labelledby="play_mode_label">
+              <span id="play_mode_label" className="mode_label">鳴らし方</span>
+              <div className="mode_buttons">
+                <button type="button" aria-pressed={!singleNote} onClick={() => setSingleNote(false)}>和音</button>
+                <button type="button" aria-pressed={singleNote} onClick={() => setSingleNote(true)}>単音</button>
+              </div>
+            </div>
           </section>
           <section id="progression" className="control_panel">
             <div className="panel_header">
