@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef }  from 'react';
 import styled from 'styled-components';
 import Data from '../data/data.json';
 import cssVariables from '../styles/variables.json';
+import { voicingNames, maxInversion, hasTension, voiceChord, recommendVoicings } from '../modules/chord/voicing';
 
 const { inner } = Data;
 import * as Tone from 'tone';
@@ -124,18 +125,34 @@ const CoadPlayer = styled.div`
     padding: 10px;
     border: 1px solid #eee;
     border-radius: 10px;
-    text-align: center;
-    @media (max-width: 640px) {
-      padding: 8px;
-    }
+    text-align: left;
     h2 {
       margin: 0 0 5px;
       font-size: 20px;
       color: #fff;
       line-height: 1.25;
     }
-    p {
+    dl {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 10px;
       margin: 0;
+      dt {
+        font-weight: bold;
+      }
+      dd {
+        margin: 0;
+      }
+    }
+    @media (max-width: 640px) {
+      padding: 8px;
+      h2 {
+        font-size: 16px;
+      }
+      dl {
+        column-gap: 6px;
+        font-size: 0.85em;
+      }
     }
   }
 
@@ -200,6 +217,95 @@ const CoadPlayer = styled.div`
     margin: 10px auto 15px;
     @media (max-width: 640px) {
       gap: 8px;
+    }
+  }
+
+  #progression {
+    dl {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      gap: 4px 10px;
+      margin: 0 0 8px;
+      dt {
+        font-weight: bold;
+      }
+      dd {
+        margin: 0;
+      }
+    }
+    select {
+      width: 100%;
+    }
+    @media (max-width: 640px) {
+      dl {
+        gap: 2px 6px;
+        font-size: 0.85em;
+      }
+      select {
+        font-size: 0.9em;
+        padding: 4px 2px;
+      }
+    }
+  }
+
+  #voicing {
+    max-width: 700px;
+    margin: 15px auto 0;
+    label {
+      cursor: pointer;
+    }
+    padding-bottom: 0;
+    dl {
+      padding: 5px 0 0;
+      display: flex;
+      margin: 0;
+      border-top: 1px solid #eee;
+      dt {
+        font-weight: bold;
+        width: 15%;
+        min-width: 5.5em;
+      }
+      dd {
+        margin: 0;
+        flex: 1;
+        label {
+          margin: 0 10px 10px 0;
+          display: inline-block;
+        }
+      }
+    }
+    label.unavailable,
+    dl.unavailable dt,
+    dl.unavailable dd {
+      opacity: 0.4;
+      cursor: default;
+      label {
+        cursor: default;
+      }
+    }
+    label.active {
+      font-weight: bold;
+      cursor: default;
+      input {
+        appearance: none;
+        width: 13px;
+        height: 13px;
+        margin: 3px 3px 0 5px;
+        border-radius: 50%;
+        background: ${cssVariables.variable.baseColor};
+        border: 2px solid #fff;
+        vertical-align: middle;
+      }
+    }
+    .panel_header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      h3 {
+        margin: 0;
+      }
     }
   }
 
@@ -279,11 +385,12 @@ function Inner() {
   // Hooks
   const [synth, setSynth] = useState(null);
   const [keyNote, setKeyNote] = useState<string | null>(null);
-  const [rootKey, setRootKey] = useState('-');
-  const [chordsInterval, setChordInterval] = useState('-');
   const [chordValue, setChordValue] = useState(inner.chordTypes[0].chordValue);
   const [progressionId, setProgressionId] = useState('');
   const [stepIndex, setStepIndex] = useState(0);
+  const [voicing, setVoicing] = useState(0);
+  const [recommend, setRecommend] = useState(false);
+  const [compactTension, setCompactTension] = useState(false);
   const keyElement = useRef<HTMLInputElement>(null);
   const keyScrollElement = useRef<HTMLDivElement>(null);
 
@@ -369,27 +476,6 @@ function Inner() {
   };
 
 
-  // コードの色と文字を表示
-  const showChord = (root: string, currentChord: string[]): void => {
-    resetKey();
-    currentKey(currentChord, root);
-    setRootKey(root.slice(0, -1));
-    setChordInterval(chordKeysText(currentChord, root).join(', '));
-  };
-
-
-  // 鍵盤クリックイベント
-  const clickKey = (e: React.MouseEvent<HTMLButtonElement>): void => {
-    const KeyValue: string = e.currentTarget.value;
-    setKeyNote(KeyValue);
-    const getCurrentChord: string[] = progression
-      ? showStep(KeyValue, progression.steps[stepIndex])
-      : showSingleChord(KeyValue, chordValue);
-
-    synth.triggerAttackRelease(getCurrentChord, 0.4);
-  };
-
-
   // コードタイプ取得
   const getChordTypes = (getChordValue: string): chordTypes => {
     let getchordTypes: chordTypes;
@@ -402,74 +488,81 @@ function Inner() {
   };
 
 
-  // ルートの音名からコードを取得（低い順）
-  const getChord = (root: string, chordTypes: chordTypes): string[] => {
-    const rootIndex: number = inner.scale.indexOf(root);
-    return chordTypes.chordKeys
-      .map((chordKey: number) => rootIndex + chordKey - 1)
-      .sort((a: number, b: number) => a - b)
-      .map((index: number) => inner.scale[index]);
+  const progression: progression | undefined = inner.progressions.find((p: progression) => p.id === progressionId);
+  const currentStep: progressionStep | undefined = progression?.steps[stepIndex];
+  const currentChordType: chordTypes = getChordTypes(currentStep ? currentStep.chordValue : chordValue);
+
+  // おすすめは、どのキーでも C3〜B6 に収まる範囲で選ぶ
+  const recommended = progression && recommend
+    ? recommendVoicings(
+      progression.steps.map((step: progressionStep) => ({ offset: step.offset, chordKeys: getChordTypes(step.chordValue).chordKeys })),
+      1 - inner.scale.indexOf(inner.keys[0][0]),
+      inner.scale.length - 1 - inner.scale.indexOf(inner.keys[inner.keys.length - 1][0]),
+    )[stepIndex]
+    : null;
+
+  const appliedInversion: number = recommended
+    ? recommended.inversion
+    : Math.min(voicing, maxInversion(currentChordType.chordKeys));
+
+  // キーの音名から、いまのコードのルートと構成音を求める
+  const buildChord = (key: string): { root: string; notes: string[] } => {
+    const keyIndex: number = inner.scale.indexOf(key);
+    const rootOffset: number = recommended ? recommended.root : currentStep ? currentStep.offset : 0;
+    const offsets: number[] = recommended
+      ? recommended.notes
+      : voiceChord(currentChordType.chordKeys, appliedInversion, compactTension).map((n: number) => n + rootOffset);
+    return {
+      root: inner.scale[keyIndex + rootOffset],
+      notes: offsets.map((n: number) => inner.scale[keyIndex + n]),
+    };
   };
 
-
-  // 単体のコードを表示
-  const showSingleChord = (root: string, value: string): string[] => {
-    const currentChord: string[] = getChord(root, getChordTypes(value));
-    showChord(root, currentChord);
-    return currentChord;
-  };
+  const currentChord = keyNote ? buildChord(keyNote) : null;
+  const currentChordId: string = currentChord ? [keyNote, currentChord.root, ...currentChord.notes, !!progression].join(',') : '';
 
 
-  // 進行のステップのルート
-  const getStepRoot = (key: string, step: progressionStep): string => {
-    return inner.scale[inner.scale.indexOf(key) + step.offset];
-  };
+  // コードの色と印を鍵盤に付ける
+  useEffect(() => {
+    if (!currentChord) return;
+    resetKey();
+    currentKey(currentChord.notes, currentChord.root);
+    if (progression) {
+      keyElement.current.querySelector(`button[value="${keyNote}"]`).classList.add('key_mark');
+    }
+  }, [currentChordId]);
 
 
-  // 進行のステップを表示
-  const showStep = (key: string, step: progressionStep): string[] => {
-    const currentChord: string[] = showSingleChord(getStepRoot(key, step), step.chordValue);
-    keyElement.current.querySelector(`button[value="${key}"]`).classList.add('key_mark');
-    return currentChord;
+  // 鍵盤クリックイベント
+  const clickKey = (e: React.MouseEvent<HTMLButtonElement>): void => {
+    const KeyValue: string = e.currentTarget.value;
+    setKeyNote(KeyValue);
+    synth.triggerAttackRelease(buildChord(KeyValue).notes, 0.4);
   };
 
 
   // 進行のステップのコード名
   const getStepName = (key: string, step: progressionStep): string => {
     const name: string = getChordTypes(step.chordValue).chordName;
-    return getStepRoot(key, step).slice(0, -1) + (name === '(M)' ? '' : name);
+    const root: string = inner.scale[inner.scale.indexOf(key) + step.offset];
+    return root.slice(0, -1) + (name === '(M)' ? '' : name);
   };
-
-
-  const progression: progression | undefined = inner.progressions.find((p: progression) => p.id === progressionId);
-  const currentStep: progressionStep | undefined = progression?.steps[stepIndex];
-  const currentChordType: chordTypes = getChordTypes(currentStep ? currentStep.chordValue : chordValue);
 
 
   //コードタイプ変更イベント
   const chordTypeSelect = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    const getChordValue: string = e.target.value;
-    setChordValue(getChordValue);
-
-    if (keyNote) {
-      showSingleChord(keyNote, getChordValue);
-    }
+    setChordValue(e.target.value);
   }
 
 
   // コード進行の選択
   const progressionSelect = (e: React.ChangeEvent<HTMLSelectElement>): void => {
     const id: string = e.target.value;
-    const nextProgression: progression | undefined = inner.progressions.find((p: progression) => p.id === id);
-    const key: string = keyNote || inner.keys[0][0];
     setProgressionId(id);
     setStepIndex(0);
-    setKeyNote(key);
-
-    if (nextProgression) {
-      showStep(key, nextProgression.steps[0]);
-    } else {
-      showSingleChord(key, chordValue);
+    setKeyNote(keyNote || inner.keys[0][0]);
+    if (!id) {
+      setRecommend(false);
     }
   };
 
@@ -477,10 +570,17 @@ function Inner() {
   // コード進行の次へ／戻る
   const moveStep = (diff: number): void => {
     const length: number = progression.steps.length;
-    const nextIndex: number = (stepIndex + diff + length) % length;
-    setStepIndex(nextIndex);
-    showStep(keyNote, progression.steps[nextIndex]);
+    setStepIndex((stepIndex + diff + length) % length);
   };
+
+
+  // 選べる転回の上限。進行中は、進行の中でいちばん音数の多いコードに合わせる
+  const selectableInversion: number = progression
+    ? Math.max(...progression.steps.map((step: progressionStep) => maxInversion(getChordTypes(step.chordValue).chordKeys)))
+    : maxInversion(currentChordType.chordKeys);
+
+  const tensionAvailable: boolean = hasTension(currentChordType.chordKeys);
+
 
 
   // JSX
@@ -498,20 +598,42 @@ function Inner() {
         <div id="chord_status">
           <section id="chord_text">
             <h2 id="chord_type">{currentChordType.chordValue}</h2>
-            <p id="chord_keys">構成音: {currentChordType.chordKeys.join(', ')}</p>
-            <p id="chord_name">{rootKey}{currentChordType.chordName}: {chordsInterval}</p>
+            <dl>
+              <dt>コード</dt>
+              <dd id="chord_name">{currentChord ? currentChord.root.slice(0, -1) : '-'}{currentChordType.chordName}</dd>
+              <dt>構成音</dt>
+              <dd id="chord_keys">{currentChordType.chordKeys.join(', ')}</dd>
+              <dt>音名</dt>
+              <dd id="chord_notes">{currentChord ? chordKeysText(currentChord.notes, currentChord.root).join(', ') : '-'}</dd>
+              <dt>転回</dt>
+              <dd id="chord_voicing">{voicingNames[appliedInversion]}</dd>
+              {tensionAvailable &&
+                <>
+                  <dt>テンション</dt>
+                  <dd id="chord_tension">{compactTension ? '詰める' : '積み上げ'}</dd>
+                </>
+              }
+            </dl>
           </section>
           <section id="progression" className="control_panel">
             <h3>コード進行</h3>
-            <div className="control_row">
-              <select aria-label="コード進行" value={progressionId} onChange={progressionSelect}>
-                <option value="">なし</option>
-                {inner.progressions.map((val: progression) =>
-                  <option key={val.id} value={val.id}>{val.name}</option>
-                )}
-              </select>
-              <span id="progression_key">キー: {progression ? keyNote.slice(0, -1) : '-'}</span>
-            </div>
+            <dl>
+              <dt><label htmlFor="progression_select">種類</label></dt>
+              <dd>
+                <select id="progression_select" value={progressionId} onChange={progressionSelect}>
+                  <option value="">なし</option>
+                  {inner.progressions.map((val: progression) =>
+                    <option key={val.id} value={val.id}>{val.name}</option>
+                  )}
+                </select>
+              </dd>
+              <dt>キー</dt>
+              <dd id="progression_key">{progression ? keyNote.slice(0, -1) : '-'}</dd>
+              <dt>進行</dt>
+              <dd id="progression_list">{progression
+                ? progression.steps.map((step: progressionStep, i: number) => i === stepIndex ? `[${getStepName(keyNote, step)}]` : getStepName(keyNote, step)).join(' → ')
+                : '-'}</dd>
+            </dl>
             <div className="control_row step_row">
               <button type="button" aria-label="戻る" title="戻る" onClick={() => moveStep(-1)} disabled={!progression}>◀</button>
               <span id="progression_step">{progression ? `${stepIndex + 1} / ${progression.steps.length} · ${getStepName(keyNote, currentStep)}` : '-'}</span>
@@ -534,6 +656,31 @@ function Inner() {
             )}
           </div>
         </div>
+        <section id="voicing" className="control_panel">
+          <div className="panel_header">
+            <h3>ボイシング</h3>
+            <label id="recommend_toggle" className={progression ? '' : 'unavailable'}><input type="checkbox" checked={recommend} disabled={!progression} onChange={(e) => setRecommend(e.target.checked)} />おすすめ</label>
+          </div>
+          <dl id="inversion">
+            <dt>転回</dt>
+            <dd>
+              {voicingNames.map((name: string, n: number) => {
+                const selected = n === appliedInversion;
+                const disabled = recommend || n > selectableInversion;
+                return (
+                  <label key={n} className={selected && disabled ? 'active' : disabled ? 'unavailable' : ''}><input type="radio" name="voicing" checked={selected} disabled={disabled} onChange={() => setVoicing(n)} />{name}</label>
+                );
+              })}
+            </dd>
+          </dl>
+          <dl id="tension_layout" className={tensionAvailable ? '' : 'unavailable'}>
+            <dt>テンション</dt>
+            <dd>
+              <label><input type="radio" name="tension" checked={!compactTension} disabled={!tensionAvailable} onChange={() => setCompactTension(false)} />積み上げ</label>
+              <label><input type="radio" name="tension" checked={compactTension} disabled={!tensionAvailable} onChange={() => setCompactTension(true)} />詰める</label>
+            </dd>
+          </dl>
+        </section>
       </CoadPlayer>
     </>
   );
